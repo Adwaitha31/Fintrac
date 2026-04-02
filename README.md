@@ -1,6 +1,6 @@
 # Fintrac — Personal Finance Dashboard
 
-A clean, interactive finance dashboard built to help users track income, expenses, and spending patterns. Designed with intentionality — not just functionality.
+A clean, interactive finance dashboard for tracking income, expenses, and spending patterns. Built as a frontend assessment submission.
 
 ---
 
@@ -12,60 +12,62 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Then open http://localhost:5173 in your browser.
 
 ---
 
 ## What's Inside
 
-### Three Core Pages
+**Dashboard** — The main overview. Shows your total balance, income, expenses, and savings rate — all with animated number countups on load. There's a line chart tracking how balance grew from October 2025 to March 2026, a donut chart breaking down spending by category, and a list of recent transactions at the bottom.
 
-**Dashboard** — The overview. Four summary cards (Total Balance, Income, Expenses, Savings Rate) with animated number countups. A running balance trend chart shows how your net worth grew month-over-month. A donut chart breaks down spending by category. Recent transactions are listed at the bottom with a quick link to the full view.
+**Transactions** — A full table of all 72 transactions. You can search by merchant name or category, filter by type, category, or month, and sort by date or amount. In Admin mode, you can also add new entries, edit existing ones, or delete them. The net total of whatever's currently filtered is shown right in the subtitle.
 
-**Transactions** — A full table of all 72 mock transactions. Real-time search across merchant names and categories. Filter by transaction type (income/expense) or category. Sort by date or amount in either direction. In Admin mode, you can add new transactions, edit existing ones, or delete them. Net balance of the filtered view is shown inline.
-
-**Insights** — Four auto-generated smart observations drawn from the data (top spending category, month-over-month change, savings rate, subscription audit). A grouped bar chart compares income vs expenses month by month. Category spending is shown as proportional progress bars. A day-of-week chart surfaces spending patterns. A savings rate gauge shows progress toward the 20% financial health target.
+**Insights** — Auto-generated observations from the data. Tells you your biggest spending category, whether spending went up or down compared to last month, your savings rate, and how much you're spending on subscriptions. Includes bar charts, category progress bars, and a day-of-week spending pattern too.
 
 ---
 
-## Role-Based UI
+## Roles
 
-Switch roles using the dropdown in the top-right corner.
+Use the dropdown in the top right to switch between Viewer and Admin.
 
-| Feature | Viewer | Admin |
+| What you can do | Viewer | Admin |
 |---|---|---|
-| View dashboard, transactions, insights | ✅ | ✅ |
-| Add transaction | ❌ | ✅ |
-| Edit transaction | ❌ | ✅ |
-| Delete transaction | ❌ | ✅ |
-| Export as CSV | ❌ | ✅ |
+| Browse dashboard, transactions, insights | Yes | Yes |
+| Add a transaction | No | Yes |
+| Edit a transaction | No | Yes |
+| Delete a transaction | No | Yes |
+| Export data as CSV | No | Yes |
 
-No backend involved — roles are managed in React Context and persisted to localStorage. The UI adapts: admin gets an "Add Transaction" button and action columns in the table; viewers see a clean read-only experience.
+There's no backend — everything is handled in the browser. The role you pick is saved across refreshes.
 
 ---
 
 ## Design Decisions
 
-**Light theme, warm off-white background.** The palette (`#f5f4f0` background, `#ffffff` cards, `#4338ca` accent) was chosen to feel like a real fintech product (Stripe, Mercury) rather than a typical dark-mode dashboard. Dark themes with glassmorphism have become a cliché. Getting a clean light theme right takes more thought.
+**Two themes, both done properly.** The default is a warm light theme that feels like a real fintech product rather than a generic dashboard. There's also a dark mode accessible from the topbar, and your preference is saved. Both themes use the same set of colour variables, so switching is instant with no visual glitches.
 
-**Indian rupee mock data.** All amounts are in ₹ with real-sounding merchant names (Swiggy, BESCOM, DMart, Rapido). This makes the data feel grounded rather than generic placeholder text.
+**Indian rupee data over six real months.** All amounts are in ₹ with merchant names like Swiggy, BESCOM, DMart, and Rapido. The data covers October 2025 to March 2026 — six real completed months that sit in the past from today. It's meant to feel like actual personal finance data, not Lorem Ipsum with numbers.
 
-**Animated countups on load.** The summary card values don't just appear — they count up from zero using `requestAnimationFrame` with an ease-out curve. A small detail that makes the dashboard feel alive and intentional.
+**Numbers count up when you land on the page.** The summary cards don't just show a value instantly. They count up from zero with a smooth animation. It's a small thing, but it makes the page feel more alive.
 
-**Context + useReducer, not Redux.** The state requirements here don't justify Redux's boilerplate. A single AppContext with a typed reducer handles transactions, role, filters, and toasts cleanly. All state persists to localStorage automatically.
+**All state is handled in one place, without Redux.** The app uses React's built-in tools to manage everything — transactions, your current role, filters, dark mode, and toast notifications. It all saves to the browser automatically, and a version number is stored alongside it so outdated cached data gets cleared cleanly when anything changes.
 
-**Derived data, not stored state.** Charts, summaries, and insights are computed fresh from the transactions array via utility functions in `dataHelpers.js`. There's no duplicate state to keep in sync — the source of truth is the transactions list.
+**Charts and summaries are always calculated fresh.** Nothing is stored twice. Every chart, card, and insight is computed directly from the transactions list whenever it's needed. So if you add or delete a transaction, everything updates immediately.
+
+**A loading screen appears before data shows up.** When you first open the app, a brief loading state shows placeholder shimmer blocks before the real content appears. This mirrors how real apps behave when waiting for a server response.
+
+**Category icons use short text labels, not emoji.** Each category gets a two-letter label like FD for Food, TR for Transport, SH for Shopping. Emoji look different across devices and can be hard to read at small sizes, so this approach is cleaner and more consistent.
 
 ---
 
 ## Tech Stack
 
-- **React 18** with **Vite**
-- **Recharts** for all charts
-- **React Router v6** for client-side routing
-- **Vanilla CSS** with custom properties (no utility framework)
-- **Lucide React** for icons
-- **localStorage** for persistence
+- React 18 with Vite
+- Recharts for all charts
+- React Router for page navigation
+- Plain CSS with custom colour variables — no frameworks
+- Lucide React for icons
+- Browser localStorage for saving data between sessions
 
 ---
 
@@ -74,26 +76,28 @@ No backend involved — roles are managed in React Context and persisted to loca
 ```
 src/
 ├── components/
-│   ├── cards/          SummaryCard (with countup animation)
-│   ├── layout/         Sidebar, Topbar
-│   ├── transactions/   TransactionModal (add/edit form)
-│   └── ui/             Toast
+│   ├── cards/          Summary card with countup animation
+│   ├── layout/         Sidebar and Topbar with dark mode toggle
+│   ├── transactions/   Add and edit transaction form
+│   └── ui/             Toast notifications
 ├── context/
-│   └── AppContext.jsx  (global state, reducer, localStorage sync)
+│   └── AppContext.jsx  All global state, dark mode, mock loading, localStorage
 ├── data/
-│   └── transactions.js (72 mock transactions, Jan–Jun 2025)
+│   └── transactions.js 72 hardcoded transactions from Oct 2025 to Mar 2026
 ├── pages/
 │   ├── Dashboard.jsx
 │   ├── Transactions.jsx
 │   └── Insights.jsx
 └── utils/
-    └── dataHelpers.js  (aggregation, insights engine, formatters)
+    └── dataHelpers.js  All data calculations, insight generation, and formatting
 ```
 
 ---
 
-## Assumptions
+## A Few Notes
 
-- Data is fixed to Jan–Jun 2025 for demonstration purposes. The "current month" comparisons are anchored to June 2025.
-- No authentication flow — role switching via dropdown is a frontend simulation only.
-- All data added via the Admin form persists in localStorage between page refreshes.
+- The transaction data is hardcoded and covers October 2025 to March 2026. The "vs last month" comparison is anchored to March 2026.
+- Switching roles is done through the dropdown in the topbar — there's no real login system.
+- Anything you add in Admin mode is saved in the browser and stays there on refresh.
+- Your dark mode preference is also saved and restored when you come back.
+
